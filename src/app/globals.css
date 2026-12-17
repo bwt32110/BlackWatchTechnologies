@@ -1,0 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Noto Sans Bengali", system-ui, sans-serif;
+
+  /* light — cream + lavender */
+  --bg: #faf1e8;
+  --bg-2: #efeafd;
+  --surface: #ffffff;
+  --surface-2: #f8f6ff;
+  --border: #eae4f4;
+  --border-strong: #dcd4ee;
+  --fg: #241e5b;
+  --fg-muted: #6b6785;
+  --fg-faint: #9a96ae;
+  --primary: #6d4aec;
+  --primary-hover: #5b39d8;
+  --primary-fg: #ffffff;
+  --primary-soft: #ede8fe;
+  --ink: #1a1726;
+  --ink-fg: #ffffff;
+  --ok: #2f8a5b;
+  --ok-soft: #e4f3ea;
+  --warn: #b5811f;
+  --warn-soft: #faf0dc;
+  --crit: #c0524a;
+  --crit-soft: #fbe9e7;
+  --ring: rgba(109, 74, 236, 0.18);
+  --shadow-sm: 0 1px 2px rgba(36, 30, 91, 0.05), 0 2px 8px rgba(36, 30, 91, 0.04);
+  --shadow: 0 4px 14px rgba(36, 30, 91, 0.07), 0 24px 48px -28px rgba(36, 30, 91, 0.28);
+  --glow-a: #e9e3fd;
+  --glow-b: #fbe7da;
+}
+
+.dark {
+  --bg: #100e1c;
+  --bg-2: #191630;
+  --surface: #1a1730;
+  --surface-2: #221e3e;
+  --border: #2c2750;
+  --border-strong: #3a3466;
+  --fg: #f1effb;
+  --fg-muted: #a9a4c6;
+  --fg-faint: #7b7699;
+  --primary: #8b6dff;
+  --primary-hover: #9c82ff;
+  --primary-fg: #16122b;
+  --primary-soft: #282152;
+  --ink: #ffffff;
+  --ink-fg: #1a1726;
+  --ok: #6fd3a0;
+  --ok-soft: #16301f;
+  --warn: #e3b265;
+  --warn-soft: #33270f;
+  --crit: #f09a92;
+  --crit-soft: #331a17;
+  --ring: rgba(139, 109, 255, 0.28);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow: 0 10px 40px -18px rgba(0, 0, 0, 0.7);
+  --glow-a: #241d4a;
+  --glow-b: #1b1733;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Ambient glow — a fixed overlay rather than background-attachment,
+   which is unreliable on iOS Safari and breaks full-page painting. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 520px at 50% -12%, var(--glow-a) 0%, transparent 62%),
+    radial-gradient(900px 460px at 105% 108%, var(--glow-b) 0%, transparent 60%);
+}
+
+@layer components {
+  .card {
+    @apply relative rounded-[20px] border;
+    border-color: var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+  .card-lav {
+    background: var(--bg-2);
+    border-color: var(--border);
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--primary-fg);
+    box-shadow: 0 6px 18px -8px var(--primary);
+  }
+  .btn-primary:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+  }
+  .btn-ink {
+    background: var(--ink);
+    color: var(--ink-fg);
+  }
+  .btn-ink:hover {
+    transform: translateY(-1px);
+    opacity: 0.92;
+  }
+  .btn-ghost {
+    @apply border;
+    color: var(--fg);
+    border-color: var(--border-strong);
+    background: var(--surface);
+  }
+  .btn-ghost:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: translateY(-1px);
+  }
+  .field-label {
+    @apply mb-1.5 block text-[0.78rem] font-semibold;
+    color: var(--fg-muted);
+  }
+  .field-input {
+    @apply w-full rounded-xl border px-4 py-2.5 text-[0.95rem] outline-none transition;
+    color: var(--fg);
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+  }
+  .field-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--ring);
+  }
+  .field-input::placeholder {
+    color: var(--fg-faint);
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.72rem] font-semibold;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.7rem] font-semibold;
+  }
+  .h-display {
+    @apply font-display font-extrabold tracking-[-0.02em];
+    color: var(--fg);
+    text-wrap: balance;
+  }
+}
+
+.sparkle {
+  position: absolute;
+  color: var(--primary);
+  opacity: 0.35;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
