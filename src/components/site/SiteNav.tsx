@@ -47,7 +47,7 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
           <LangToggle />
           <Link
             href={portalHref}
-            className="btn btn-ink shrink-0 whitespace-nowrap !px-3.5 !py-2 !text-[0.75rem] sm:!px-4 sm:!text-[0.82rem]"
+            className="btn btn-ink shrink-0 whitespace-nowrap max-[389px]:hidden !px-3.5 !py-2 !text-[0.75rem] sm:!px-4 sm:!text-[0.82rem]"
           >
             {portalLabel}
           </Link>

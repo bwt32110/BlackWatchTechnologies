@@ -8,6 +8,7 @@ import { Clouds } from "@/components/Clouds";
 import { useApp } from "@/components/Providers";
 import { SiteNav } from "@/components/SiteNav";
 import { ScrollZoomShowcase } from "@/components/ScrollZoomShowcase";
+import { LegalLinks } from "@/components/LegalPage";
 import { BookDemoModal } from "@/components/BookDemoModal";
 
 export function Landing({ signedIn }: { signedIn: boolean }) {
@@ -15,10 +16,10 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
   const router = useRouter();
   const [demoModal, setDemoModal] = useState<{ open: boolean; serviceKey: string }>({
     open: false,
-    serviceKey: "saas",
+    serviceKey: "erp",
   });
 
-  const handleBookDemo = (serviceKey = "saas") => {
+  const handleBookDemo = (serviceKey = "erp") => {
     if (signedIn) {
       router.push(`/dashboard?service=${serviceKey}`);
       return;
@@ -43,7 +44,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
     },
     {
       badge: "Retail + Udhar · Shipped",
-      title: lang === "bn" ? "SB হার্ডওয়্যার শপ ERP" : "SB Hardware Shop Billing & Stock",
+      title: lang === "bn" ? "হার্ডওয়্যার দোকানের ERP" : "Hardware Shop Billing & Stock",
       desc: lang === "bn"
         ? "মাল্টি-ইউনিট SKU ইনভেন্টরি, বারকোড স্ক্যানিং, হোলসেল/রিটেইল রেট ও কাস্টমার বাকি খাতা।"
         : "Multi-unit SKU billing, barcode lookup, wholesale/retail pricing & party credit/udhar ledger.",
@@ -73,8 +74,8 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
       badge: "Web + Portal · Shipped",
       title: lang === "bn" ? "BlackWatch ক্লায়েন্ট ও স্টুডেন্ট পোর্টাল" : "BlackWatch Client & Student Portal",
       desc: lang === "bn"
-        ? "OTP ডেমো বুকিং, ১২ ঘণ্টার SLA ট্র্যাকার, এবং MSME ইন্টার্নশিপ সার্টিফিকেট ভেরিফিকেশন।"
-        : "OTP-verified demo booking, 12h SLA live project tracker & MSME credential verification engine.",
+        ? "ডেমো বুকিং, ১২ ঘণ্টার SLA ট্র্যাকার, এবং MSME ইন্টার্নশিপ সার্টিফিকেট ভেরিফিকেশন।"
+        : "Demo booking, 12h callback, live project tracker & MSME credential verification engine.",
     },
   ];
 
@@ -94,8 +95,8 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
           </h1>
           <p className="mx-auto mt-5 max-w-[60ch] text-[1.02rem] text-muted">
             {lang === "bn"
-              ? "কোনো লগইন ছাড়াই আমাদের সব সার্ভিস, রিয়েল ERP প্রজেক্ট ও ক্লাউড-ডেটা পাইপলাইন ঘুরে দেখুন। শুধুমাত্র ডেমো বুক করার সময় OTP ভেরিফিকেশন করে ১২ ঘণ্টার লাইভ ট্র্যাকার অ্যাক্সেস পাবেন।"
-              : "Explore our ERP & Billing systems, School Management, Cloud/Data pipelines, and shipped Web/App work freely. Verify via OTP only when you click Book a Demo — unlocking your 12-hour callback SLA & live tracker."}
+              ? "কোনো লগইন ছাড়াই আমাদের সব সার্ভিস আর কাজ দেখুন। WhatsApp-এ ডেমো চান, ১২ ঘণ্টার মধ্যে ফোন করব।"
+              : "Explore our ERP & Billing systems, School Management, Cloud/Data pipelines, and shipped Web/App work freely. Ask for a demo on WhatsApp and we call you within 12 hours."}
           </p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -104,7 +105,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
             </a>
             <button
               type="button"
-              onClick={() => handleBookDemo("saas")}
+              onClick={() => handleBookDemo("erp")}
               className="btn btn-ink !px-7 !py-3.5 !text-base"
             >
               {lang === "bn" ? "ফ্রি ডেমো বুক করুন →" : "Book a Free Demo →"}
@@ -117,7 +118,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
           <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
             <Reg />
             <span className="text-sm text-muted">
-              {lang === "bn" ? "১২ ঘণ্টায় কলব্যাক SLA · OTP ভেরিফায়েড" : "12h Callback SLA · Zero Fake Leads"}
+              {lang === "bn" ? "১২ ঘণ্টার মধ্যে ফোন করি" : "We call you within 12 hours"}
             </span>
           </div>
         </div>
@@ -141,7 +142,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
             </div>
             <button
               type="button"
-              onClick={() => handleBookDemo("saas")}
+              onClick={() => handleBookDemo("erp")}
               className="btn btn-primary !px-5 !py-2.5 !text-sm"
             >
               {lang === "bn" ? "বুক আ ডেমো →" : "Book a Demo →"}
@@ -164,7 +165,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
                 </div>
                 <button
                   type="button"
-                  onClick={() => handleBookDemo("saas")}
+                  onClick={() => handleBookDemo("erp")}
                   className="mt-5 text-left text-xs font-bold text-primary hover:underline"
                 >
                   {lang === "bn" ? "লাইভ ডেমো বুক করুন →" : "Book Live Demo →"}
@@ -249,7 +250,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => handleBookDemo("saas")}
+              onClick={() => handleBookDemo("erp")}
               className="btn btn-primary !px-6 !py-3 !text-sm"
             >
               {lang === "bn" ? "বুক আ ডেমো →" : "Book a Free Demo →"}
@@ -266,6 +267,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
           <p className="text-sm text-faint">
             {t("footer.line1", { year: new Date().getFullYear() })}
           </p>
+          <LegalLinks />
           <p className="text-[0.78rem] text-faint">{t("footer.line2")}</p>
         </div>
       </footer>

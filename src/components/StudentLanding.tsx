@@ -1,6 +1,6 @@
 "use client";
 
-import { AgreeBox } from "@/components/LegalPage";
+import { AgreeBox, LegalLinks } from "@/components/LegalPage";
 import { LEGAL_VERSION } from "@/lib/legal";
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -214,7 +214,7 @@ export function StudentLanding({ signedIn }: { signedIn: boolean }) {
                 onClick={() => setCategory(cat)}
                 className={`rounded-full border px-4 py-1.5 text-xs font-bold transition ${
                   active
-                    ? "border-fg bg-ink text-inkFg shadow-sm"
+                    ? "border-fg bg-ink text-ink-fg shadow-sm"
                     : "border-line bg-surface text-muted hover:border-line2 hover:text-fg"
                 }`}
               >
@@ -299,6 +299,8 @@ export function StudentLanding({ signedIn }: { signedIn: boolean }) {
           )}
         </div>
       </main>
+
+      <footer className="border-t border-line px-5 py-8"><LegalLinks /></footer>
 
       {/* ── Course Explanation + Complete Student Application Modal ── */}
       {selectedTrack && activeCourseObj && (

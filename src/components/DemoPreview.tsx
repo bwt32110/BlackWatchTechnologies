@@ -43,7 +43,7 @@ export function DemoPreview({ item }: { item: DemoItem }) {
     return (
       <div className="rounded-xl border border-line bg-surface p-3.5 text-xs">
         <div className="mb-2 flex items-center justify-between border-b border-line pb-1.5">
-          <span className="font-bold text-fg">SB Hardware · Invoice &amp; Udhar</span>
+          <span className="font-bold text-fg">Hardware shop · Invoice &amp; Udhar</span>
           <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[0.68rem] font-bold text-primary">Multi-Unit</span>
         </div>
         <div className="grid grid-cols-2 gap-2 text-[0.72rem]">

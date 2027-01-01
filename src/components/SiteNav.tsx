@@ -58,7 +58,8 @@ export function SiteNav({
 
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           <LangToggle />
-          <ThemeToggle />
+          {/* On a phone this moves into the menu, so the menu button always fits. */}
+          <span className="hidden sm:block"><ThemeToggle /></span>
 
           <Link
             href="/student/login"
@@ -70,14 +71,14 @@ export function SiteNav({
           {signedIn ? (
             <Link
               href="/dashboard"
-              className="btn btn-ink shrink-0 whitespace-nowrap !px-3.5 !py-2 !text-[0.75rem] sm:!px-4 sm:!text-[0.82rem]"
+              className="btn btn-ink shrink-0 whitespace-nowrap max-[389px]:hidden !px-3.5 !py-2 !text-[0.75rem] sm:!px-4 sm:!text-[0.82rem]"
             >
               {lang === "bn" ? "পোর্টাল" : "Client portal"}
             </Link>
           ) : (
             <Link
               href="/login"
-              className="btn btn-ink shrink-0 whitespace-nowrap !px-3.5 !py-2 !text-[0.75rem] sm:!px-4 sm:!text-[0.82rem]"
+              className="btn btn-ink shrink-0 whitespace-nowrap max-[389px]:hidden !px-3.5 !py-2 !text-[0.75rem] sm:!px-4 sm:!text-[0.82rem]"
             >
               {lang === "bn" ? "ক্লায়েন্ট লগইন" : "Client login"}
             </Link>
@@ -87,8 +88,9 @@ export function SiteNav({
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            aria-label="Toggle navigation menu"
-            className="grid h-8 w-8 place-items-center rounded-full border border-line bg-surface2 text-fg lg:hidden"
+            aria-label={lang === "bn" ? "মেনু" : "Menu"}
+            aria-expanded={open}
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-surface2 text-fg lg:hidden"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path
@@ -130,6 +132,15 @@ export function SiteNav({
             >
               {lang === "bn" ? "স্টুডেন্ট লগইন" : "Student login"}
             </Link>
+            {/* The smallest phones have no room for this button in the bar. */}
+            <Link
+              href={signedIn ? "/dashboard" : "/login"}
+              onClick={() => setOpen(false)}
+              className="rounded-xl bg-ink px-3 py-2 text-center text-sm font-semibold text-ink-fg min-[390px]:hidden"
+            >
+              {signedIn ? (lang === "bn" ? "পোর্টাল" : "Client portal") : lang === "bn" ? "ক্লায়েন্ট লগইন" : "Client login"}
+            </Link>
+            <div className="grid place-items-center sm:hidden"><ThemeToggle /></div>
           </div>
         </div>
       )}

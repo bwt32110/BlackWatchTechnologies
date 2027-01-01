@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, FormError } from "@/components/AuthShell";
+import { GOOGLE_LOGIN } from "@/lib/flags";
 import { safeNext } from "@/lib/safe";
 import { useApp } from "@/components/Providers";
 
@@ -71,6 +72,7 @@ function LoginInner() {
         </>
       }
     >
+      {GOOGLE_LOGIN && (
       <div className="space-y-4">
         <button
           type="button"
@@ -86,6 +88,7 @@ function LoginInner() {
           <span className="h-px flex-1 bg-line" />
         </div>
       </div>
+      )}
       <form onSubmit={onSubmit} className="mt-4 space-y-4">
         <div>
           <label className="field-label" htmlFor="email">{t("login.email")}</label>
