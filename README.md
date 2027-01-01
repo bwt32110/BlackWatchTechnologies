@@ -5,10 +5,15 @@ starting price ranges), and track their project history. You (the owner) get a
 secure admin dashboard where every request lands and where you set status,
 quotes and notes the client sees.
 
-Built with **Next.js 14** (App Router) + **Supabase** (Postgres + Auth) +
-**Tailwind CSS**. Runs free on **Vercel + Supabase** free tiers.
+Built with **Next.js 16** (App Router) + **Supabase** (Postgres + Auth). Runs free on **Vercel + Supabase** free tiers.
 
 ---
+
+## Where things are
+
+- `src/look/` is the whole design: every page, the texts in both languages (`shops.js`, `services.js`, `courses.js`, `site.js`) and the toto ride (`Ride.jsx`, `rideEngine.js`).
+- `src/app/` holds the addresses, the server actions and the styles (`site.css` is a finished stylesheet; add new rules at its end).
+- `public/ride/` are the 3D street pictures, `public/screens/` the software's own screens.
 
 ## What's inside
 

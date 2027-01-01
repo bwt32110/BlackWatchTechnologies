@@ -1,13 +1,7 @@
-import { createClient } from "@/lib/supabase/server";
-import { StudentLanding } from "@/components/StudentLanding";
+import { Students } from "@/look/Students";
 
-export const dynamic = "force-dynamic";
+export const metadata = { title: "Courses for students", description: "Four weeks, one real project, one certificate that anyone can check." };
 
-export default async function StudentPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  return <StudentLanding signedIn={Boolean(user)} />;
+export default function Page() {
+  return <Students />;
 }

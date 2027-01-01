@@ -1,17 +1,7 @@
-import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
-import { SiteShell } from "@/components/site/SiteShell";
-import { AboutView } from "@/components/site/views/AboutView";
+import { About } from "@/look/About";
 
-export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "About — BlackWatch Technologies" };
+export const metadata = { title: "About" };
 
-export default async function Page() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  return (
-    <SiteShell signedIn={!!user}>
-      <AboutView />
-    </SiteShell>
-  );
+export default function Page() {
+  return <About />;
 }

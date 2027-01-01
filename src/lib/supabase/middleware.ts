@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNext } from "@/lib/safe";
 
 type CookieItem = { name: string; value: string; options?: CookieOptions };
 
@@ -34,7 +35,7 @@ export async function updateSession(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
   const isStudent = path.startsWith("/student/dashboard");
-  const isPrivate = path.startsWith("/dashboard") || path.startsWith("/admin") || path === "/agree" || isStudent;
+  const isPrivate = path === "/reset-password" || path.startsWith("/dashboard") || path.startsWith("/admin") || path === "/agree" || isStudent;
   const isAuthPage = ["/login", "/signup", "/student/login", "/student/signup"].includes(path);
 
   // Not signed in and trying to reach a private area → send to login.
@@ -48,10 +49,9 @@ export async function updateSession(request: NextRequest) {
 
   // Already signed in and visiting login/signup → send to dashboard.
   if (user && isAuthPage) {
-    const url = request.nextUrl.clone();
-    url.pathname = path.startsWith("/student") ? "/student/dashboard" : "/dashboard";
-    url.search = "";
-    return NextResponse.redirect(url);
+    const student = path.startsWith("/student") || user.user_metadata?.role === "student";
+    const next = safeNext(request.nextUrl.searchParams.get("next"), student ? "/student/dashboard" : "/dashboard");
+    return NextResponse.redirect(new URL(next, request.url));
   }
 
   return response;

@@ -1,7 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { serviceByKey, STATUSES } from "@/lib/data";
+import { findService, STATUSES } from "@/look/services";
 import { isAdmin } from "@/lib/access";
 import { isUuid, text } from "@/lib/safe";
 import { revalidatePath } from "next/cache";
@@ -20,7 +20,7 @@ export async function createProject(formData: FormData): Promise<Result> {
   const serviceKey = String(formData.get("service") || "");
   const title = text(formData.get("title"), 200);
   const description = text(formData.get("description"), 5000);
-  const service = serviceByKey(serviceKey);
+  const service = findService(serviceKey);
 
   if (!service) return { ok: false, code: "CHOOSE_SERVICE" };
   if (!title) return { ok: false, code: "TITLE_REQUIRED" };

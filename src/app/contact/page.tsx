@@ -1,17 +1,9 @@
-import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
-import { SiteShell } from "@/components/site/SiteShell";
-import { ContactView } from "@/components/site/views/ContactView";
+import { Contact } from "@/look/Contact";
+import { findService } from "@/look/services";
 
-export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Contact — BlackWatch Technologies" };
+export const metadata = { title: "Book a free demo" };
 
-export default async function Page() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  return (
-    <SiteShell signedIn={!!user}>
-      <ContactView signedIn={!!user} />
-    </SiteShell>
-  );
+export default async function Page({ searchParams }: { searchParams: Promise<{ need?: string | string[] }> }) {
+  const need = String((await searchParams).need ?? "");
+  return <Contact need={findService(need) ? need : undefined} />;
 }

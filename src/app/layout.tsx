@@ -1,34 +1,27 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
-import { Providers } from "@/components/Providers";
-import type { Lang } from "@/lib/i18n";
-import "./globals.css";
+import { Providers } from "@/look/Providers";
+import "./fonts.css";
+import "./site.css";
 
 export const metadata: Metadata = {
-  title: "BlackWatch Technologies — Client Portal",
-  description:
-    "Request a project, track its progress and see your history. Owner-led, MSME-registered software studio.",
+  metadataBase: new URL("https://blackwatchtechnologies.in"),
+  title: { default: "BlackWatch Technologies: software for every business on your street", template: "%s | BlackWatch Technologies" },
+  description: "Billing, stock, school and hospital software made in West Bengal, in Bengali and English. Book a free demo.",
+  openGraph: { siteName: "BlackWatch Technologies", type: "website", images: [{ url: "/ride/w/1-00.webp", width: 1920, height: 1200 }] },
 };
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const jar = await cookies();
-  const lang: Lang = jar.get("bw_lang")?.value === "bn" ? "bn" : "en";
+  const lang = jar.get("bw_lang")?.value === "bn" ? "bn" : "en";
   const theme = jar.get("bw_theme")?.value === "dark" ? "dark" : "light";
 
   return (
-    <html lang={lang} className={theme === "dark" ? "dark" : undefined}>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="font-sans antialiased">
-        <Providers initialLang={lang} initialTheme={theme}>
-          {children}
-        </Providers>
+    <html lang={lang} className={theme === "dark" ? "dark" : undefined} suppressHydrationWarning>
+      <body>
+        <Providers initialLang={lang} initialTheme={theme}>{children}</Providers>
       </body>
     </html>
   );

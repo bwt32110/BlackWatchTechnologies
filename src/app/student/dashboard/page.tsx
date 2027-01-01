@@ -1,34 +1,25 @@
 import { requireUser, isAdmin } from "@/lib/access";
-import { trackBySlug } from "@/lib/internshipData";
-import type { InternshipEnrollment, Profile } from "@/lib/types";
-import { StudentDashboardView } from "@/components/StudentDashboardView";
+import type { InternshipEnrollment } from "@/lib/types";
+import { findCourse } from "@/look/courses";
+import { StudentHome } from "@/look/StudentHome";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "My course" };
 
-export default async function StudentDashboardPage({ searchParams }: { searchParams: Promise<{ enroll?: string }> }) {
-  const wanted = trackBySlug(String((await searchParams).enroll ?? ""))?.slug;
-  const { supabase, user } = await requireUser("/student/login", wanted ? `/student/dashboard?enroll=${wanted}` : "/student/dashboard");
-
-  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single<Profile>();
-
-  const { data: enrollments } = await supabase
-    .from("internship_enrollments")
-    .select("*")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
-
-  const name =
-    profile?.full_name ||
-    (user.user_metadata?.full_name as string | undefined) ||
-    user.email ||
-    "Student";
+export default async function Page({ searchParams }: { searchParams: Promise<{ course?: string; enroll?: string }> }) {
+  const q = await searchParams;
+  const course = findCourse(String(q.course ?? q.enroll ?? ""))?.slug;
+  const { supabase, user } = await requireUser("/student/login", course ? `/student/dashboard?course=${course}` : "/student/dashboard");
+  const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
+  const { data: enrollments, error } = await supabase.from("internship_enrollments").select("*").eq("user_id", user.id).order("created_at", { ascending: false });
+  if (error) throw new Error("Your course could not be read.");
 
   return (
-    <StudentDashboardView
-      name={name}
+    <StudentHome
+      name={profile?.full_name || (user.user_metadata?.full_name as string) || user.email || "Student"}
       isAdmin={await isAdmin(supabase)}
-      wanted={wanted}
-      enrollments={(enrollments ?? []) as InternshipEnrollment[]}
+      course={course}
+      enrollments={enrollments as InternshipEnrollment[]}
     />
   );
 }

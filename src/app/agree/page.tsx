@@ -1,14 +1,14 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe";
-import { AgreeView } from "./view";
+import { Agree } from "@/look/Legal";
 
-export const dynamic = "force-dynamic";
+export const metadata = { title: "Before you start" };
 
-export default async function AgreePage({ searchParams }: { searchParams: Promise<{ next?: string; missing?: string; failed?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string; missing?: string; failed?: string }> }) {
   const q = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  return <AgreeView next={safeNext(q.next)} problem={q.missing ? "missing" : q.failed ? "failed" : ""} />;
+  return <Agree next={safeNext(q.next)} problem={q.missing ? "missing" : q.failed ? "failed" : ""} />;
 }

@@ -1,8 +1,8 @@
-import { LegalPage } from "@/components/LegalPage";
+import { LegalText } from "@/look/Legal";
 import { TERMS } from "@/lib/legal";
 
-export const metadata = { title: "Terms of use | BlackWatch Technologies" };
+export const metadata = { title: TERMS.title.en };
 
 export default function Page() {
-  return <LegalPage doc={TERMS} />;
+  return <LegalText doc={TERMS} />;
 }

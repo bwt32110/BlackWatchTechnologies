@@ -4,7 +4,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/access";
-import { trackBySlug } from "@/lib/internshipData";
+import { findCourse } from "@/look/courses";
 import { checkPdf, isUuid, MAX_CV_BYTES, text, webLink } from "@/lib/safe";
 
 type Result = { ok: boolean; error?: string; submitted?: boolean; certificateCode?: string; lorCode?: string };
@@ -21,13 +21,8 @@ export async function enrollInInternship(form: FormData): Promise<Result> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return fail(SIGN_IN);
 
-  let track = trackBySlug(text(form.get("track"), 80));
+  const track = findCourse(text(form.get("track"), 80));
   if (!track) return fail("Pick a course.");
-  const alternate = trackBySlug(text(form.get("alternate"), 80));
-  if (track.seatsRemaining <= 0) {
-    if (!alternate || alternate.seatsRemaining <= 0) return fail(`${track.title.en} is full. Pick another course.`);
-    track = alternate;
-  }
 
   const { data: active } = await supabase.from("internship_enrollments").select("track_title").eq("user_id", user.id).in("status", ACTIVE_STATUSES).limit(1);
   if (active?.length) return fail(`You already have a course running (${active[0].track_title}). Finish it first.`);
@@ -58,7 +53,6 @@ export async function enrollInInternship(form: FormData): Promise<Result> {
     college: text(form.get("college"), 160) || null,
     degree: text(form.get("degree"), 120) || null,
     graduation_year: text(form.get("graduationYear"), 4) || null,
-    alternate_track_slug: alternate?.slug ?? null,
     resume_filename,
     resume_path,
   });

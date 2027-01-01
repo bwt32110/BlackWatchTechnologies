@@ -1,5 +1,4 @@
 import type { Loc } from "./data";
-import type { InternshipTrack } from "./internshipData";
 import type { InternshipEnrollment } from "./types";
 
 /** The six steps of an internship, in order. */
@@ -22,7 +21,8 @@ export function stepOf(e: InternshipEnrollment): number {
 }
 
 /** A first draft of the brief from the course, for the admin to change before it is sent. */
-export function draftBrief(t: InternshipTrack): { title: string; brief: string } {
+type Course = { title: Loc; deliverables: Loc[]; techStack: string[]; syllabus: string[] };
+export function draftBrief(t: Course): { title: string; brief: string } {
   return {
     title: t.deliverables[0]?.en ?? t.title.en,
     brief: [

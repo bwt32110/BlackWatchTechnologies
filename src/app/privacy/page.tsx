@@ -1,8 +1,8 @@
-import { LegalPage } from "@/components/LegalPage";
+import { LegalText } from "@/look/Legal";
 import { PRIVACY } from "@/lib/legal";
 
-export const metadata = { title: "Privacy policy | BlackWatch Technologies" };
+export const metadata = { title: PRIVACY.title.en };
 
 export default function Page() {
-  return <LegalPage doc={PRIVACY} />;
+  return <LegalText doc={PRIVACY} />;
 }
