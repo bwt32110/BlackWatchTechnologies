@@ -58,7 +58,7 @@ export function ScrollZoomShowcase({
                 <h2 className="h-display mt-2 text-[1.9rem]">
                   {lang === "bn"
                     ? "বাস্তব ব্যবসার জন্য তৈরি সফটওয়্যার"
-                    : "Explore deliverables openly · OTP only when booking"}
+                    : "Look at everything first. Ask for a demo when you like."}
                 </h2>
               </div>
 
@@ -202,7 +202,7 @@ export function ScrollZoomShowcase({
                             {lang === "bn" ? "বুক আ ডেমো →" : "Book a Demo →"}
                           </button>
                           <span className="text-[0.72rem] text-faint">
-                            {lang === "bn" ? "OTP ভেরিফায়েড · ১২ ঘণ্টায় কল" : "OTP Verified · 12h SLA"}
+                            {lang === "bn" ? "১২ ঘণ্টায় ফোন" : "We call within 12 hours"}
                           </span>
                         </div>
                       </div>

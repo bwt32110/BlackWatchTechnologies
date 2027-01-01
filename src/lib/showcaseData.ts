@@ -62,7 +62,7 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
         kind: "restaurant",
         imageSrc: "/demos/restaurant-billing.webp",
         title: { en: "Restaurant POS & Billing", bn: "রেস্টুরেন্ট POS ও বিলিং" },
-        tag: { en: "Shipped · Live System", bn: "শিপড · লাইভ সিস্টেম" },
+        tag: { en: "Real software, sample data", bn: "আসল সফটওয়্যার, নমুনা তথ্য" },
         summary: {
           en: "Table-wise KOT, split bills, GST receipts & daily kitchen summary.",
           bn: "টেবিল-ভিত্তিক KOT, স্প্লিট বিল, GST রিসিট ও ডেইলি কিচেন রিপোর্ট।",
@@ -73,8 +73,8 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
         id: "hardware-billing",
         kind: "hardware",
         imageSrc: "/demos/hardware-billing.webp",
-        title: { en: "SB Hardware Billing & Stock", bn: "SB হার্ডওয়্যার বিলিং ও স্টক" },
-        tag: { en: "Shipped · Live System", bn: "শিপড · লাইভ সিস্টেম" },
+        title: { en: "Hardware Shop Billing & Stock", bn: "হার্ডওয়্যার দোকানের বিলিং ও স্টক" },
+        tag: { en: "Real software, sample data", bn: "আসল সফটওয়্যার, নমুনা তথ্য" },
         summary: {
           en: "Multi-unit SKU billing, credit/udhar ledger, barcode & wholesale pricing.",
           bn: "মাল্টি-ইউনিট SKU বিলিং, বাকি/উধার লেজার ও হোলসেল-রিটেইল রেট।",
@@ -86,7 +86,7 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
         kind: "oil",
         imageSrc: "/demos/oil-billing.webp",
         title: { en: "Oil & Lubricant Distribution ERP", bn: "অয়েল ও লুব্রিক্যান্ট ডিস্ট্রিবিউশন ERP" },
-        tag: { en: "Shipped · Live System", bn: "শিপড · লাইভ সিস্টেম" },
+        tag: { en: "Real software, sample data", bn: "আসল সফটওয়্যার, নমুনা তথ্য" },
         summary: {
           en: "Litre/drum batch tracking, dealer rate slabs & e-way ready invoices.",
           bn: "লিটার/ড্রাম ব্যাচ ট্র্যাকিং, ডিলার রেট স্ল্যাব ও E-Way ইনভয়েস।",
@@ -98,7 +98,7 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
         kind: "oil",
         imageSrc: "/demos/pharmacy-erp.webp",
         title: { en: "Pharmacy & Medical Store ERP", bn: "ফার্মেসি ও মেডিকেল স্টোর ERP" },
-        tag: { en: "Shipped · Live System", bn: "শিপড · লাইভ সিস্টেম" },
+        tag: { en: "Real software, sample data", bn: "আসল সফটওয়্যার, নমুনা তথ্য" },
         summary: {
           en: "Batch & expiry alerts, schedule-H tracking, GST medicine billing & distributor ledger.",
           bn: "ব্যাচ ও এক্সপায়ারি অ্যালার্ট, GST মেডিসিন বিলিং ও ডিস্ট্রিবিউটর লেজার।",
@@ -234,10 +234,10 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
         title: { en: "BlackWatch Client & Student Portal", bn: "BlackWatch ক্লায়েন্ট ও স্টুডেন্ট পোর্টাল" },
         tag: { en: "Shipped · Production", bn: "শিপড · প্রোডাকশন" },
         summary: {
-          en: "Dual-portal SaaS with OTP demo booking, 12h SLA tracker & MSME credential verification.",
-          bn: "OTP ডেমো বুকিং, ১২ ঘণ্টার SLA ট্র্যাকার ও MSME সার্টিফিকেট ভেরিফিকেশন পোর্টাল।",
+          en: "Dual-portal SaaS with demo booking, 12h callback tracker & MSME credential verification.",
+          bn: "ডেমো বুকিং, ১২ ঘণ্টার SLA ট্র্যাকার ও MSME সার্টিফিকেট ভেরিফিকেশন পোর্টাল।",
         },
-        metrics: ["Next.js 14", "Supabase", "OTP Flow"],
+        metrics: ["Next.js", "Supabase", "Private files"],
       },
       {
         id: "shipped-pos-app",

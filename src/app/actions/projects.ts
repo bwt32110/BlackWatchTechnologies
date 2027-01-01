@@ -65,42 +65,6 @@ export async function updateProject(formData: FormData): Promise<Result> {
   return { ok: true };
 }
 
-// ── Client: instant demo booking right after OTP verification ──────
-export async function createDemoBooking(payload: {
-  serviceKey: string;
-  fullName: string;
-  phone: string;
-  notes?: string;
-}): Promise<Result> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { ok: false, code: "NOT_SIGNED_IN" };
-
-  const service = serviceByKey(text(payload.serviceKey, 40)) ?? serviceByKey("saas")!;
-  const fullName = text(payload.fullName, 120);
-  const phone = text(payload.phone, 30);
-  const notes = text(payload.notes, 2000);
-  if (fullName.length < 2 || phone.replace(/\D/g, "").length < 10) return { ok: false, code: "GENERIC" };
-
-  await supabase.from("profiles").update({ full_name: fullName, phone }).eq("id", user.id);
-
-  const { error } = await supabase.from("projects").insert({
-    user_id: user.id,
-    service: service.key,
-    title: `Free demo: ${service.name.en}`,
-    description: notes || `Asked for a free demo. Call ${fullName} on ${phone}.`,
-    budget_range: service.price.en,
-    status: "demo_scheduled",
-  });
-
-  if (error) return { ok: false, code: "GENERIC" };
-  revalidatePath("/dashboard");
-  revalidatePath("/admin");
-  return { ok: true };
-}
-
 // ── Client: submit final delivery feedback ─────────────────────────
 export async function submitClientFeedback(payload: {
   projectId: string;

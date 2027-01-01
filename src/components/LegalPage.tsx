@@ -33,6 +33,17 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
   );
 }
 
+/** For the foot of every page. */
+export function LegalLinks() {
+  const { lang } = useApp();
+  return (
+    <nav aria-label={lang === "bn" ? "আইনি" : "Legal"} className="flex flex-wrap justify-center gap-4 text-[0.82rem] font-semibold text-muted">
+      <Link href="/privacy" className="hover:text-primary">{lang === "bn" ? "প্রাইভেসি পলিসি" : "Privacy policy"}</Link>
+      <Link href="/terms" className="hover:text-primary">{lang === "bn" ? "ব্যবহারের শর্ত" : "Terms of use"}</Link>
+    </nav>
+  );
+}
+
 /** The tick box under every sign-up form. Never ticked beforehand. */
 export function AgreeBox({ checked, onChange }: { checked?: boolean; onChange?: (v: boolean) => void }) {
   const { lang } = useApp();
