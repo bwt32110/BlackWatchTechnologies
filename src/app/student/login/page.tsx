@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, FormError } from "@/components/AuthShell";
+import { safeNext } from "@/lib/safe";
 import { useApp } from "@/components/Providers";
 
 export default function StudentLoginPage() {
@@ -19,7 +20,7 @@ function StudentLoginInner() {
   const router = useRouter();
   const params = useSearchParams();
   const track = params.get("track");
-  const next = params.get("next") || (track ? `/student/dashboard?enroll=${track}` : "/student/dashboard");
+  const next = safeNext(params.get("next"), track ? `/student/dashboard?enroll=${encodeURIComponent(track)}` : "/student/dashboard");
   const { lang } = useApp();
 
   const [email, setEmail] = useState("");

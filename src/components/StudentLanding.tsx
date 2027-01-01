@@ -1,5 +1,7 @@
 "use client";
 
+import { AgreeBox } from "@/components/LegalPage";
+import { LEGAL_VERSION } from "@/lib/legal";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -35,7 +37,8 @@ export function StudentLanding({ signedIn }: { signedIn: boolean }) {
   const [college, setCollege] = useState("");
   const [degree, setDegree] = useState("");
   const [gradYear, setGradYear] = useState("2026");
-  const [resumeName, setResumeName] = useState("");
+  const [cv, setCv] = useState<File | null>(null);
+  const [agree, setAgree] = useState(false);
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -93,6 +96,7 @@ export function StudentLanding({ signedIn }: { signedIn: boolean }) {
             phone: phone.trim(),
             company: college.trim(),
             role: "student",
+            legal_version: LEGAL_VERSION,
           },
         },
       });
@@ -110,14 +114,15 @@ export function StudentLanding({ signedIn }: { signedIn: boolean }) {
       }
     }
 
-    const res = await enrollInInternship(activeCourseObj.slug, {
-      whatsappNumber: whatsapp,
-      college,
-      degree,
-      graduationYear: gradYear,
-      resumeFilename: resumeName || "Uploaded_Resume.pdf",
-      alternateTrackSlug: isSelectedFull ? altSlug : undefined,
-    });
+    const form = new FormData();
+    form.set("track", activeCourseObj.slug);
+    form.set("whatsapp", whatsapp);
+    form.set("college", college);
+    form.set("degree", degree);
+    form.set("graduationYear", gradYear);
+    if (isSelectedFull) form.set("alternate", altSlug);
+    if (cv) form.set("cv", cv);
+    const res = await enrollInInternship(form).catch(() => ({ ok: false, error: "That did not send. Try again." }));
 
     setBusy(false);
     if (!res.ok) {
@@ -513,14 +518,14 @@ export function StudentLanding({ signedIn }: { signedIn: boolean }) {
 
                 <div>
                   <label className="field-label" htmlFor="app_resume">
-                    Upload CV / Resume (PDF / DOCX) *
+                    Your CV (PDF, up to 4 MB) *
                   </label>
                   <input
                     id="app_resume"
                     type="file"
-                    accept=".pdf,.doc,.docx"
+                    accept="application/pdf,.pdf"
                     required
-                    onChange={(e) => setResumeName(e.target.files?.[0]?.name ?? "")}
+                    onChange={(e) => setCv(e.target.files?.[0] ?? null)}
                     className="field-input !py-2 text-xs file:mr-3 file:rounded-full file:border-0 file:bg-primary-soft file:px-3 file:py-1 file:text-xs file:font-bold file:text-primary"
                   />
                 </div>
@@ -528,13 +533,13 @@ export function StudentLanding({ signedIn }: { signedIn: boolean }) {
                 {!signedIn && (
                   <div>
                     <label className="field-label" htmlFor="app_pass">
-                      Create Student Portal Password (min 6 chars) *
+                      Create Student Portal Password (at least 10 characters) *
                     </label>
                     <input
                       id="app_pass"
                       type="password"
                       required
-                      minLength={6}
+                      minLength={10}
                       className="field-input"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -542,6 +547,8 @@ export function StudentLanding({ signedIn }: { signedIn: boolean }) {
                     />
                   </div>
                 )}
+
+                {!signedIn && <AgreeBox checked={agree} onChange={setAgree} />}
 
                 {err && (
                   <div className="rounded-xl border border-crit/40 bg-crit-soft p-3 text-xs font-semibold text-crit">

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, FormError } from "@/components/AuthShell";
+import { safeNext } from "@/lib/safe";
 import { useApp } from "@/components/Providers";
 
 export default function LoginPage() {
@@ -18,7 +19,7 @@ export default function LoginPage() {
 function LoginInner() {
   const router = useRouter();
   const params = useSearchParams();
-  const next = params.get("next") || "/dashboard";
+  const next = safeNext(params.get("next"));
   const { t } = useApp();
 
   const [email, setEmail] = useState("");

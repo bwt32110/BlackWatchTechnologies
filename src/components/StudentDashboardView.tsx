@@ -8,6 +8,8 @@ import { INTERNSHIP_TRACKS } from "@/lib/internshipData";
 import { loc } from "@/lib/data";
 import type { InternshipEnrollment } from "@/lib/types";
 import { enrollInInternship, submitInternshipProof } from "@/app/actions/student";
+import { ProjectBrief, StepLine } from "@/components/ProjectBrief";
+import { stepOf } from "@/lib/student";
 import { CredentialDocument } from "@/components/CertificateAndLor";
 
 const ACTIVE_STATUSES = ["enrolled", "in_progress", "submitted"];
@@ -16,15 +18,21 @@ export function StudentDashboardView({
   name,
   isAdmin,
   enrollments,
+  wanted,
 }: {
   name: string;
   isAdmin: boolean;
   enrollments: InternshipEnrollment[];
+  /** The course picked before log-in. It is only put first: the student still has to press apply. */
+  wanted?: string;
 }) {
   const { lang } = useApp();
   const router = useRouter();
 
   const active = enrollments.find((e) => ACTIVE_STATUSES.includes(e.status)) ?? null;
+  const at = active ? stepOf(active) : 0;
+  const turnedDown = !active ? enrollments.find((e) => e.status === "cancelled" && e.admin_feedback) : undefined;
+  const tracks = wanted ? [...INTERNSHIP_TRACKS].sort((a, b) => Number(b.slug === wanted) - Number(a.slug === wanted)) : INTERNSHIP_TRACKS;
   const completed = enrollments.filter((e) => e.status === "completed" || e.status === "approved");
 
   const [expAdded, setExpAdded] = useState(active?.linkedin_experience_added ?? false);
@@ -41,7 +49,9 @@ export function StudentDashboardView({
   async function handleEnroll(slug: string) {
     setBusy(true);
     setMsg(null);
-    const res = await enrollInInternship(slug);
+    const form = new FormData();
+    form.set("track", slug);
+    const res = await enrollInInternship(form);
     setBusy(false);
     if (!res.ok) {
       setMsg({ type: "err", text: res.error || "Could not enroll." });
@@ -49,13 +59,12 @@ export function StudentDashboardView({
     }
     setMsg({
       type: "ok",
-      text: lang === "bn" ? "ইন্টার্নশিপে এনরোল সফল হয়েছে!" : "Enrolled! Follow the steps below.",
+      text: lang === "bn" ? "আবেদন পেয়েছি। যাচাই হলে এখানেই প্রজেক্ট পাবে।" : "We have your application. Your project comes here once we have checked it.",
     });
     router.refresh();
   }
 
-  async function handleSubmitProof(e: React.FormEvent) {
-    e.preventDefault();
+  async function saveWork(send: boolean) {
     if (!active) return;
     setBusy(true);
     setMsg(null);
@@ -64,7 +73,7 @@ export function StudentDashboardView({
       selection_post_url: selectionUrl,
       demo_video_post_url: demoUrl,
       project_repo_url: repoUrl,
-    });
+    }, send);
     setBusy(false);
     if (!res.ok) {
       setMsg({ type: "err", text: res.error || "Failed to save." });
@@ -74,8 +83,8 @@ export function StudentDashboardView({
       type: "ok",
       text: res.submitted
         ? lang === "bn"
-          ? "রিভিউয়ের জন্য সাবমিট হয়েছে! অ্যাডমিন অ্যাপ্রুভ করলেই সার্টিফিকেট ও LOR পাবেন।"
-          : "Submitted for Admin review! Once approved, your MSME Certificate & LOR will unlock."
+          ? "পাঠানো হয়েছে। দেখে এখানেই জানাব।"
+          : "Sent. We look at it and answer here."
         : lang === "bn"
           ? "প্রগতি সেভ হয়েছে।"
           : "Progress saved.",
@@ -114,13 +123,19 @@ export function StudentDashboardView({
           </div>
         )}
 
+        {turnedDown && (
+          <div className="rounded-2xl border border-warn/40 bg-warn-soft p-4 text-sm text-warn">
+            <b>{turnedDown.track_title}:</b> {turnedDown.admin_feedback}
+          </div>
+        )}
+
         {/* ── Active Internship Workspace ── */}
         {active && (
           <section className="card border border-line2 bg-surface p-6 sm:p-8" style={{ boxShadow: "var(--shadow)" }}>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
               <div>
                 <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">
-                  ACTIVE INTERNSHIP · {active.status.toUpperCase()}
+                  {lang === "bn" ? "তোমার কোর্স" : "Your course"}
                 </span>
                 <h2 className="h-display mt-2 text-xl text-fg">{active.track_title}</h2>
               </div>
@@ -129,13 +144,18 @@ export function StudentDashboardView({
               </span>
             </div>
 
+            <div className="mt-6"><StepLine e={active} /></div>
+            <ProjectBrief e={active} />
+
             {active.admin_feedback && (
               <div className="mt-4 rounded-xl border border-warn/40 bg-warn-soft p-3.5 text-xs text-warn">
-                <b>Admin Note:</b> {active.admin_feedback}
+                <b>{lang === "bn" ? "আমাদের কথা:" : "From us:"}</b> {active.admin_feedback}
               </div>
             )}
 
-            <form onSubmit={handleSubmitProof} className="mt-6 space-y-5">
+            {at >= 2 && (
+            <form onSubmit={(e) => { e.preventDefault(); void saveWork(true); }} className="mt-6">
+              <fieldset disabled={busy || at === 4} className="space-y-5 disabled:opacity-60">
               {/* Step 1: LinkedIn Experience */}
               <div className="rounded-2xl border border-line bg-surface2 p-4">
                 <label className="flex cursor-pointer items-start gap-3">
@@ -209,16 +229,15 @@ export function StudentDashboardView({
                 </div>
               </div>
 
-              <button type="submit" disabled={busy} className="btn btn-primary !px-6 !py-3 !text-sm">
-                {busy
-                  ? lang === "bn"
-                    ? "সেভ হচ্ছে…"
-                    : "Saving…"
-                  : lang === "bn"
-                    ? "প্রুফ সেভ ও সাবমিট করুন"
-                    : "Save & Submit for Verification"}
-              </button>
+              {at !== 4 && (
+                <div className="flex flex-wrap gap-3">
+                  <button type="submit" className="btn btn-primary !px-6 !py-3 !text-sm">{lang === "bn" ? "দেখতে পাঠাও" : "Send for review"}</button>
+                  <button type="button" onClick={() => void saveWork(false)} className="btn btn-ghost !px-6 !py-3 !text-sm">{lang === "bn" ? "রেখে দাও" : "Save for later"}</button>
+                </div>
+              )}
+              </fieldset>
             </form>
+            )}
           </section>
         )}
 
@@ -276,7 +295,7 @@ export function StudentDashboardView({
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {INTERNSHIP_TRACKS.map((tr) => {
+            {tracks.map((tr) => {
               const isCurrent = active?.track_slug === tr.slug;
               return (
                 <div key={tr.slug} className="card flex flex-col justify-between border border-line bg-surface p-5">

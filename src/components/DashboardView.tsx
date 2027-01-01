@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { createDemoBooking } from "@/app/actions/projects";
 import { PortalNav } from "@/components/PortalNav";
 import { NewProjectForm } from "@/components/NewProjectForm";
 import { ClientProjectCard } from "@/components/ClientProjectCard";
@@ -19,6 +22,17 @@ export function DashboardView({
   projects: Project[];
 }) {
   const { t } = useApp();
+  const router = useRouter();
+
+  // A demo asked for just before Google log-in waits in this tab (see BookDemoModal).
+  useEffect(() => {
+    const raw = sessionStorage.getItem("bw_demo");
+    if (!raw) return;
+    sessionStorage.removeItem("bw_demo");
+    try {
+      void createDemoBooking(JSON.parse(raw)).then((res) => res.ok && router.refresh());
+    } catch { /* not ours */ }
+  }, [router]);
 
   return (
     <>

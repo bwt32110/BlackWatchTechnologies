@@ -46,12 +46,11 @@ export function BookDemoModal({
     setBusy(true);
     const supabase = createClient();
 
-    const nextPath =
-      tab === "book"
-        ? `/dashboard?demo=1&service=${encodeURIComponent(serviceKey)}&name=${encodeURIComponent(
-            fullName.trim()
-          )}&phone=${encodeURIComponent(phone.trim())}&notes=${encodeURIComponent(notes.trim())}`
-        : "/dashboard";
+    // Kept in this tab while Google signs them in. It never goes into the address bar or server logs.
+    if (tab === "book") {
+      sessionStorage.setItem("bw_demo", JSON.stringify({ serviceKey, fullName: fullName.trim(), phone: phone.trim(), notes: notes.trim() }));
+    }
+    const nextPath = "/dashboard";
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",

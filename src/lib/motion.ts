@@ -25,7 +25,7 @@ export function reducedMotion(): boolean {
 export function useGsap<T extends HTMLElement>(
   setup: (ctx: { root: T; q: (sel: string) => HTMLElement[] }) => void,
   deps: unknown[] = [],
-): RefObject<T> {
+): RefObject<T | null> {
   const ref = useRef<T>(null);
 
   useEffect(() => {

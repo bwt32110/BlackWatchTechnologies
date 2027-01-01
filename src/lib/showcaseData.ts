@@ -60,7 +60,7 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
       {
         id: "restaurant-billing",
         kind: "restaurant",
-        imageSrc: "/demos/restaurant-billing.png",
+        imageSrc: "/demos/restaurant-billing.webp",
         title: { en: "Restaurant POS & Billing", bn: "রেস্টুরেন্ট POS ও বিলিং" },
         tag: { en: "Shipped · Live System", bn: "শিপড · লাইভ সিস্টেম" },
         summary: {
@@ -72,7 +72,7 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
       {
         id: "hardware-billing",
         kind: "hardware",
-        imageSrc: "/demos/hardware-billing.png",
+        imageSrc: "/demos/hardware-billing.webp",
         title: { en: "SB Hardware Billing & Stock", bn: "SB হার্ডওয়্যার বিলিং ও স্টক" },
         tag: { en: "Shipped · Live System", bn: "শিপড · লাইভ সিস্টেম" },
         summary: {
@@ -84,7 +84,7 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
       {
         id: "oil-billing",
         kind: "oil",
-        imageSrc: "/demos/oil-billing.png",
+        imageSrc: "/demos/oil-billing.webp",
         title: { en: "Oil & Lubricant Distribution ERP", bn: "অয়েল ও লুব্রিক্যান্ট ডিস্ট্রিবিউশন ERP" },
         tag: { en: "Shipped · Live System", bn: "শিপড · লাইভ সিস্টেম" },
         summary: {
@@ -96,7 +96,7 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
       {
         id: "pharmacy-erp",
         kind: "oil",
-        imageSrc: "/demos/pharmacy-erp.png",
+        imageSrc: "/demos/pharmacy-erp.webp",
         title: { en: "Pharmacy & Medical Store ERP", bn: "ফার্মেসি ও মেডিকেল স্টোর ERP" },
         tag: { en: "Shipped · Live System", bn: "শিপড · লাইভ সিস্টেম" },
         summary: {

@@ -1,7 +1,9 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { serviceByKey, isAdminEmail } from "@/lib/data";
+import { serviceByKey, STATUSES } from "@/lib/data";
+import { isAdmin } from "@/lib/access";
+import { isUuid, text } from "@/lib/safe";
 import { revalidatePath } from "next/cache";
 
 /** Errors are returned as codes so the client can show them in the user's language. */
@@ -9,15 +11,15 @@ export type Result = { ok: boolean; code?: string };
 
 // ── Client: submit a new project request ───────────────────────────
 export async function createProject(formData: FormData): Promise<Result> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, code: "NOT_SIGNED_IN" };
 
   const serviceKey = String(formData.get("service") || "");
-  const title = String(formData.get("title") || "").trim();
-  const description = String(formData.get("description") || "").trim();
+  const title = text(formData.get("title"), 200);
+  const description = text(formData.get("description"), 5000);
   const service = serviceByKey(serviceKey);
 
   if (!service) return { ok: false, code: "CHOOSE_SERVICE" };
@@ -40,18 +42,18 @@ export async function createProject(formData: FormData): Promise<Result> {
 
 // ── Admin: update status / quote / notes on a project ──────────────
 export async function updateProject(formData: FormData): Promise<Result> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user || !isAdminEmail(user.email)) return { ok: false, code: "NOT_AUTHORISED" };
+  if (!user || !(await isAdmin(supabase))) return { ok: false, code: "NOT_AUTHORISED" };
 
   const id = String(formData.get("id") || "");
   const status = String(formData.get("status") || "");
-  const quoted_price = String(formData.get("quoted_price") || "").trim() || null;
-  const admin_notes = String(formData.get("admin_notes") || "").trim() || null;
+  const quoted_price = text(formData.get("quoted_price"), 60) || null;
+  const admin_notes = text(formData.get("admin_notes"), 5000) || null;
 
-  if (!id) return { ok: false, code: "MISSING_ID" };
+  if (!isUuid(id) || !STATUSES.some((x) => x.key === status)) return { ok: false, code: "MISSING_ID" };
 
   const { error } = await supabase
     .from("projects")
@@ -70,30 +72,25 @@ export async function createDemoBooking(payload: {
   phone: string;
   notes?: string;
 }): Promise<Result> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, code: "NOT_SIGNED_IN" };
 
-  const service = serviceByKey(payload.serviceKey) ?? serviceByKey("saas")!;
+  const service = serviceByKey(text(payload.serviceKey, 40)) ?? serviceByKey("saas")!;
+  const fullName = text(payload.fullName, 120);
+  const phone = text(payload.phone, 30);
+  const notes = text(payload.notes, 2000);
+  if (fullName.length < 2 || phone.replace(/\D/g, "").length < 10) return { ok: false, code: "GENERIC" };
 
-  // Ensure profile phone & name are updated
-  await supabase
-    .from("profiles")
-    .update({
-      full_name: payload.fullName.trim(),
-      phone: payload.phone.trim(),
-    })
-    .eq("id", user.id);
+  await supabase.from("profiles").update({ full_name: fullName, phone }).eq("id", user.id);
 
   const { error } = await supabase.from("projects").insert({
     user_id: user.id,
     service: service.key,
-    title: `Free Demo Request — ${service.name.en}`,
-    description:
-      payload.notes?.trim() ||
-      `OTP-verified demo booking by ${payload.fullName.trim()} (${payload.phone.trim()}). 12-hour callback SLA active.`,
+    title: `Free demo: ${service.name.en}`,
+    description: notes || `Asked for a free demo. Call ${fullName} on ${phone}.`,
     budget_range: service.price.en,
     status: "demo_scheduled",
   });
@@ -110,17 +107,18 @@ export async function submitClientFeedback(payload: {
   rating: number;
   feedback: string;
 }): Promise<Result> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, code: "NOT_SIGNED_IN" };
 
+  if (!isUuid(payload.projectId)) return { ok: false, code: "MISSING_ID" };
   const { error } = await supabase
     .from("projects")
     .update({
-      client_rating: Math.min(5, Math.max(1, payload.rating)),
-      client_feedback: payload.feedback.trim(),
+      client_rating: Math.min(5, Math.max(1, Math.round(Number(payload.rating)) || 5)),
+      client_feedback: text(payload.feedback, 2000),
     })
     .eq("id", payload.projectId)
     .eq("user_id", user.id);

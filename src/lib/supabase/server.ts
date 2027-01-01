@@ -4,8 +4,8 @@ import { cookies } from "next/headers";
 type CookieItem = { name: string; value: string; options?: CookieOptions };
 
 // Server-side Supabase client (Server Components, Server Actions, Route Handlers).
-export function createClient() {
-  const cookieStore = cookies();
+export async function createClient() {
+  const cookieStore = await cookies();
 
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

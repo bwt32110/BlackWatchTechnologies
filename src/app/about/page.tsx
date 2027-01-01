@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "About — BlackWatch Technologies" };
 
 export default async function Page() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   return (
     <SiteShell signedIn={!!user}>

@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, FormError } from "@/components/AuthShell";
+import { AgreeBox } from "@/components/LegalPage";
+import { LEGAL_VERSION } from "@/lib/legal";
 import { useApp } from "@/components/Providers";
 
 export default function StudentSignupPage() {
@@ -19,7 +21,7 @@ function StudentSignupInner() {
   const router = useRouter();
   const params = useSearchParams();
   const track = params.get("track");
-  const nextPath = track ? `/student/dashboard?enroll=${track}` : "/student/dashboard";
+  const nextPath = track ? `/student/dashboard?enroll=${encodeURIComponent(track)}` : "/student/dashboard";
   const { lang } = useApp();
 
   const [form, setForm] = useState({
@@ -31,6 +33,7 @@ function StudentSignupInner() {
   });
   const [err, setErr] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -38,6 +41,7 @@ function StudentSignupInner() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!agree) return;
     setErr(null);
     setBusy(true);
     const supabase = createClient();
@@ -50,6 +54,7 @@ function StudentSignupInner() {
           phone: form.phone,
           company: form.college,
           role: "student",
+          legal_version: LEGAL_VERSION,
         },
         emailRedirectTo:
           typeof window !== "undefined"
@@ -172,13 +177,13 @@ function StudentSignupInner() {
 
         <div>
           <label className="field-label" htmlFor="password">
-            {lang === "bn" ? "পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" : "Password (min 6 characters)"}
+            {lang === "bn" ? "পাসওয়ার্ড (কমপক্ষে ১০ অক্ষর)" : "Password (at least 10 characters)"}
           </label>
           <input
             id="password"
             type="password"
             required
-            minLength={6}
+            minLength={10}
             className="field-input"
             value={form.password}
             onChange={set("password")}
@@ -186,6 +191,7 @@ function StudentSignupInner() {
           />
         </div>
 
+        <AgreeBox checked={agree} onChange={setAgree} />
         {err && <FormError>{err}</FormError>}
 
         <button type="submit" disabled={busy} className="btn btn-primary w-full !py-3">

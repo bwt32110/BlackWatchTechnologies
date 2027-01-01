@@ -60,7 +60,11 @@ export function SiteFooter({ signedIn }: { signedIn: boolean }) {
 
         <div className="flex flex-col gap-2 border-t border-line py-5 text-[0.8rem] text-faint sm:flex-row sm:items-center sm:justify-between">
           <div>© {new Date().getFullYear()} {L(M.copyright, lang)}</div>
-          <div>{L(M.madeIn, lang)}</div>
+          <div className="flex flex-wrap gap-4">
+            <Link href="/privacy" className="hover:text-primary">{lang === "bn" ? "প্রাইভেসি পলিসি" : "Privacy policy"}</Link>
+            <Link href="/terms" className="hover:text-primary">{lang === "bn" ? "ব্যবহারের শর্ত" : "Terms of use"}</Link>
+            <span>{L(M.madeIn, lang)}</span>
+          </div>
         </div>
       </div>
     </footer>

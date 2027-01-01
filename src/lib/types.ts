@@ -37,6 +37,13 @@ export type InternshipEnrollment = {
   lor_code: string | null;
   admin_feedback: string | null;
   issued_at: string | null;
+  verified_at?: string | null;
+  project_title?: string | null;
+  project_brief?: string | null;
+  project_due?: string | null;
+  brief_sent_at?: string | null;
+  submitted_at?: string | null;
+  resume_path?: string | null;
   created_at: string;
   updated_at: string;
   // joined, admin view only
