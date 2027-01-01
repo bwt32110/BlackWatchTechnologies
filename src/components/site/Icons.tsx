@@ -1,4 +1,4 @@
-export const ICON: Record<string, JSX.Element> = {
+export const ICON: Record<string, React.JSX.Element> = {
   app: (<><rect x="7" y="2.5" width="10" height="19" rx="2.5" stroke="currentColor" strokeWidth="1.7" /><path d="M10.5 18.5h3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></>),
   web: (<><rect x="3" y="4" width="18" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.7" /><path d="M3 9h18" stroke="currentColor" strokeWidth="1.7" /></>),
   saas: (<><path d="M12 3l8 4.2-8 4.2-8-4.2L12 3z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /><path d="M4 12.2l8 4.2 8-4.2M4 16.6l8 4.2 8-4.2" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /></>),

@@ -33,21 +33,24 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const isPrivate = path.startsWith("/dashboard") || path.startsWith("/admin");
-  const isAuthPage = path === "/login" || path === "/signup";
+  const isStudent = path.startsWith("/student/dashboard");
+  const isPrivate = path.startsWith("/dashboard") || path.startsWith("/admin") || path === "/agree" || isStudent;
+  const isAuthPage = ["/login", "/signup", "/student/login", "/student/signup"].includes(path);
 
   // Not signed in and trying to reach a private area → send to login.
   if (!user && isPrivate) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.searchParams.set("next", path);
+    url.pathname = isStudent ? "/student/login" : "/login";
+    url.search = "";
+    url.searchParams.set("next", path + request.nextUrl.search);
     return NextResponse.redirect(url);
   }
 
   // Already signed in and visiting login/signup → send to dashboard.
   if (user && isAuthPage) {
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
+    url.pathname = path.startsWith("/student") ? "/student/dashboard" : "/dashboard";
+    url.search = "";
     return NextResponse.redirect(url);
   }
 

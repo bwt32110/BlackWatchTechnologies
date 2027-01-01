@@ -1,52 +1,15 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { isAdminEmail } from "@/lib/data";
+import { requireUser, isAdmin } from "@/lib/access";
 import { trackBySlug } from "@/lib/internshipData";
 import type { InternshipEnrollment, Profile } from "@/lib/types";
 import { StudentDashboardView } from "@/components/StudentDashboardView";
 
 export const dynamic = "force-dynamic";
 
-export default async function StudentDashboardPage({
-  searchParams,
-}: {
-  searchParams: { enroll?: string };
-}) {
-  const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+export default async function StudentDashboardPage({ searchParams }: { searchParams: Promise<{ enroll?: string }> }) {
+  const wanted = trackBySlug(String((await searchParams).enroll ?? ""))?.slug;
+  const { supabase, user } = await requireUser("/student/login", wanted ? `/student/dashboard?enroll=${wanted}` : "/student/dashboard");
 
-  if (!user) redirect("/student/login");
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single<Profile>();
-
-  // If they arrived with ?enroll=<slug> and have no active internship yet, auto-enroll them
-  if (searchParams?.enroll) {
-    const track = trackBySlug(searchParams.enroll);
-    if (track) {
-      const { data: activeRows } = await supabase
-        .from("internship_enrollments")
-        .select("id")
-        .eq("user_id", user.id)
-        .in("status", ["enrolled", "in_progress", "submitted"])
-        .limit(1);
-
-      if (!activeRows || activeRows.length === 0) {
-        await supabase.from("internship_enrollments").insert({
-          user_id: user.id,
-          track_slug: track.slug,
-          track_title: track.title.en,
-          duration_weeks: track.durationWeeks,
-          status: "enrolled",
-        });
-      }
-    }
-  }
+  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single<Profile>();
 
   const { data: enrollments } = await supabase
     .from("internship_enrollments")
@@ -63,7 +26,8 @@ export default async function StudentDashboardPage({
   return (
     <StudentDashboardView
       name={name}
-      isAdmin={isAdminEmail(user.email)}
+      isAdmin={await isAdmin(supabase)}
+      wanted={wanted}
       enrollments={(enrollments ?? []) as InternshipEnrollment[]}
     />
   );

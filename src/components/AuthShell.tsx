@@ -40,6 +40,8 @@ export function AuthShell({
         <Link href="/" className="transition hover:text-primary">
           {t("auth.back")}
         </Link>
+        {" · "}<Link href="/privacy" className="transition hover:text-primary">Privacy</Link>
+        {" · "}<Link href="/terms" className="transition hover:text-primary">Terms</Link>
       </p>
     </main>
   );

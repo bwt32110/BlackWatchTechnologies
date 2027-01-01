@@ -1,14 +1,17 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { PortalNav } from "@/components/PortalNav";
 import { AdminProjectCard } from "@/components/AdminProjectCard";
 import { Sparkles } from "@/components/Brand";
 import { useApp } from "@/components/Providers";
 import { STATUSES, loc } from "@/lib/data";
 import type { InternshipEnrollment, Project } from "@/lib/types";
-import { adminReviewEnrollment } from "@/app/actions/student";
+import { AdminStudentCard } from "@/components/AdminStudentCard";
+import { stepOf } from "@/lib/student";
+
+/** What needs us comes first: new applications and sent work, then the rest, finished last. */
+const order = (e: InternshipEnrollment) => (e.status === "cancelled" ? 9 : [0, 1, 4, 4, 0, 8][stepOf(e)]);
 
 const ACTIVE = ["in_review", "demo_scheduled", "quoted", "confirmed", "in_progress"];
 
@@ -22,11 +25,8 @@ export function AdminView({
   enrollments: InternshipEnrollment[];
 }) {
   const { t, lang } = useApp();
-  const router = useRouter();
   const [tab, setTab] = useState<"projects" | "students">("projects");
   const [filter, setFilter] = useState<string | null>(null);
-  const [feedbackMap, setFeedbackMap] = useState<Record<string, string>>({});
-  const [busyId, setBusyId] = useState<string | null>(null);
 
   const count = (k: string) => projects.filter((p) => p.status === k).length;
 
@@ -35,20 +35,13 @@ export function AdminView({
       { label: t("admin.newRequests"), value: count("new") },
       { label: t("admin.active"), value: projects.filter((p) => ACTIVE.includes(p.status)).length },
       { label: t("admin.delivered"), value: count("delivered") },
-      { label: "Student Submissions", value: enrollments.filter((e) => e.status === "submitted").length },
+      { label: lang === "bn" ? "ছাত্র অপেক্ষায়" : "Students waiting for us", value: enrollments.filter((e) => e.status !== "cancelled" && [0, 1, 4].includes(stepOf(e))).length },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [projects, enrollments, lang]
   );
 
   const shown = filter ? projects.filter((p) => p.status === filter) : projects;
-
-  async function handleReview(id: string, action: "approve" | "request_changes") {
-    setBusyId(id);
-    await adminReviewEnrollment(id, action, feedbackMap[id] ?? "");
-    setBusyId(null);
-    router.refresh();
-  }
 
   return (
     <>
@@ -125,93 +118,7 @@ export function AdminView({
             {enrollments.length === 0 ? (
               <div className="card p-6 text-sm text-muted">No student internship enrollments yet.</div>
             ) : (
-              enrollments.map((enr) => (
-                <div key={enr.id} className="card space-y-3 border border-line bg-surface p-5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-[0.7rem] font-bold text-primary">
-                        {enr.status.toUpperCase()}
-                      </span>
-                      <h3 className="h-display mt-2 text-lg text-fg">{enr.student_name || "Student"}</h3>
-                      <p className="text-xs text-muted">
-                        {enr.student_email} · {enr.college || "College N/A"}
-                      </p>
-                    </div>
-                    <span className="text-xs font-bold text-fg">{enr.track_title}</span>
-                  </div>
-
-                  <div className="space-y-1 rounded-xl bg-surface2 p-3 text-xs">
-                    <div>
-                      LinkedIn Experience Added:{" "}
-                      <b>{enr.linkedin_experience_added ? "Yes ✓" : "Not yet"}</b>
-                    </div>
-                    <div>
-                      Selection Post:{" "}
-                      {enr.selection_post_url ? (
-                        <a href={enr.selection_post_url} target="_blank" rel="noreferrer" className="font-semibold text-primary underline">
-                          Open Link ↗
-                        </a>
-                      ) : (
-                        <span className="text-faint">Pending</span>
-                      )}
-                    </div>
-                    <div>
-                      Demo Video Post:{" "}
-                      {enr.demo_video_post_url ? (
-                        <a href={enr.demo_video_post_url} target="_blank" rel="noreferrer" className="font-semibold text-primary underline">
-                          Open Link ↗
-                        </a>
-                      ) : (
-                        <span className="text-faint">Pending</span>
-                      )}
-                    </div>
-                    {enr.project_repo_url && (
-                      <div>
-                        Project Repo/Live:{" "}
-                        <a href={enr.project_repo_url} target="_blank" rel="noreferrer" className="font-semibold text-primary underline">
-                          Open Link ↗
-                        </a>
-                      </div>
-                    )}
-                  </div>
-
-                  {enr.certificate_code ? (
-                    <div className="rounded-xl bg-ok-soft p-3 text-xs font-semibold text-ok">
-                      Issued: {enr.certificate_code} · {enr.lor_code}
-                    </div>
-                  ) : (
-                    <div className="space-y-2 pt-1">
-                      <input
-                        type="text"
-                        className="field-input !py-2 !text-xs"
-                        placeholder="Optional feedback for student..."
-                        value={feedbackMap[enr.id] ?? enr.admin_feedback ?? ""}
-                        onChange={(e) =>
-                          setFeedbackMap((m) => ({ ...m, [enr.id]: e.target.value }))
-                        }
-                      />
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          disabled={busyId === enr.id}
-                          onClick={() => handleReview(enr.id, "approve")}
-                          className="btn btn-primary flex-1 !py-2 !text-xs"
-                        >
-                          Approve &amp; Issue Cert + LOR
-                        </button>
-                        <button
-                          type="button"
-                          disabled={busyId === enr.id}
-                          onClick={() => handleReview(enr.id, "request_changes")}
-                          className="btn btn-ghost !py-2 !text-xs"
-                        >
-                          Request Changes
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))
+              [...enrollments].sort((a, b) => order(a) - order(b)).map((enr) => <AdminStudentCard key={`${enr.id}-${enr.updated_at}`} e={enr} />)
             )}
           </div>
         )}

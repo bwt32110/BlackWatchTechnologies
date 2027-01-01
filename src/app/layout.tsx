@@ -10,8 +10,8 @@ export const metadata: Metadata = {
     "Request a project, track its progress and see your history. Owner-led, MSME-registered software studio.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const jar = cookies();
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const jar = await cookies();
   const lang: Lang = jar.get("bw_lang")?.value === "bn" ? "bn" : "en";
   const theme = jar.get("bw_theme")?.value === "dark" ? "dark" : "light";
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { text } from "@/lib/safe";
 import { Logo, Reg } from "@/components/Brand";
 
 export const dynamic = "force-dynamic";
@@ -17,10 +18,10 @@ type VerifyResult = {
 export default async function VerifyCredentialPage({
   params,
 }: {
-  params: { code: string };
+  params: Promise<{ code: string }>;
 }) {
-  const code = decodeURIComponent(params.code);
-  const supabase = createClient();
+  const code = text(decodeURIComponent((await params).code), 40).toUpperCase();
+  const supabase = await createClient();
 
   const { data } = await supabase.rpc("verify_credential", { code });
   const record = (Array.isArray(data) ? data[0] : data) as VerifyResult | undefined;

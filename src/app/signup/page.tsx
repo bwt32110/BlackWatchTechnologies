@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, FormError } from "@/components/AuthShell";
+import { AgreeBox } from "@/components/LegalPage";
+import { LEGAL_VERSION } from "@/lib/legal";
 import { useApp } from "@/components/Providers";
 
 export default function SignupPage() {
@@ -15,6 +17,7 @@ export default function SignupPage() {
   });
   const [err, setErr] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -22,6 +25,7 @@ export default function SignupPage() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!agree) return;
     setErr(null);
     setBusy(true);
     const supabase = createClient();
@@ -29,7 +33,7 @@ export default function SignupPage() {
       email: form.email,
       password: form.password,
       options: {
-        data: { full_name: form.full_name, phone: form.phone, company: form.company },
+        data: { full_name: form.full_name, phone: form.phone, company: form.company, legal_version: LEGAL_VERSION },
         emailRedirectTo:
           typeof window !== "undefined"
             ? `${window.location.origin}/auth/callback?next=/dashboard`
@@ -108,10 +112,11 @@ export default function SignupPage() {
         </div>
         <div>
           <label className="field-label" htmlFor="password">{t("login.password")}</label>
-          <input id="password" type="password" required minLength={6} autoComplete="new-password"
+          <input id="password" type="password" required minLength={10} autoComplete="new-password"
             className="field-input" value={form.password} onChange={set("password")}
             placeholder={t("signup.passwordHint")} />
         </div>
+        <AgreeBox checked={agree} onChange={setAgree} />
         {err && <FormError>{err}</FormError>}
         <button type="submit" disabled={busy} className="btn btn-primary w-full !py-3">
           {busy ? t("signup.creating") : t("signup.create")}

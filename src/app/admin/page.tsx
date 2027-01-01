@@ -1,18 +1,13 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { isAdminEmail } from "@/lib/data";
+import { requireUser, isAdmin } from "@/lib/access";
 import { AdminView } from "@/components/AdminView";
 import type { Project, Profile, InternshipEnrollment } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
-  const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  if (!isAdminEmail(user.email)) redirect("/dashboard");
+  const { supabase, user } = await requireUser("/login", "/admin");
+  if (!(await isAdmin(supabase))) redirect("/dashboard");
 
   const { data: projectRows } = await supabase
     .from("projects").select("*").order("created_at", { ascending: false });
@@ -51,7 +46,7 @@ export default async function AdminPage() {
       student_name: pr?.full_name ?? null,
       student_email: pr?.email ?? null,
       student_phone: pr?.phone ?? null,
-      college: pr?.company ?? null,
+      college: e.college ?? pr?.company ?? null,
     };
   });
 

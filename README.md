@@ -223,3 +223,16 @@ dividers between sections.
 
 © BlackWatch Technologies · Sole Proprietorship · Owner: Debjit Sarkar
 Udyam UDYAM-WB-02-0058922 · West Bengal, India
+
+## Before this version goes live (January 2027)
+
+1. **Run `supabase/2027-01-security.sql`** in Supabase → SQL Editor, after `schema.sql`. Do this first: the site checks for it, and the database rules protect you even before the new site is up. It deletes nothing and can be run again.
+2. In Supabase → Authentication:
+   - keep **Confirm email** on (an admin is recognised by a confirmed email),
+   - set the minimum password length to 10 and turn on leaked-password protection,
+   - put only your own addresses under **Redirect URLs**,
+   - turn on CAPTCHA before you advertise the site.
+3. Turn on two-step log-in for the Supabase, GitHub, hosting and admin Google accounts.
+4. Have a lawyer read `src/lib/legal.ts`. When the meaning of those texts changes, change `LEGAL_VERSION`; everyone is then asked to agree again.
+
+How a student moves: applies with a CV → an admin checks and sends a project brief → the student builds and sends the links → an admin approves → certificate.
